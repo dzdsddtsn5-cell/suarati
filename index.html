@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سُعراتي — Smart Daily Score</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #192444;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .app { max-width: 820px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--accent-2); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--card-2); border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
+    .stat .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .score-ring { font-size: 2rem; font-weight: 800; color: var(--accent); }
+    input, button {
+      border-radius: 10px; border: 1px solid var(--border);
+      padding: 10px 12px; font-size: 0.95rem;
+    }
+    input { background: var(--bg); color: var(--text); width: 100%; }
+    button { background: var(--accent); color: #052e16; font-weight: 700; cursor: pointer; border: none; }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.85rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .bar { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); width: 0%; transition: width .25s; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    li.item { display: flex; justify-content: space-between; align-items: center; background: var(--card-2); padding: 10px 12px; border-radius: 12px; }
+    .coach { border-right: 4px solid var(--accent); padding-right: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card row">
+      <div>
+        <h1>سُعراتي</h1>
+        <div class="muted">متابعة السعرات، الماكرو، المشي، الماء، والـ Smart Daily Score</div>
+      </div>
+      <div style="text-align:left">
+        <div class="muted">Smart Daily Score</div>
+        <div class="score-ring" id="dailyScore">0 / 100</div>
+      </div>
+    </div>
+
+    <div class="card coach">
+      <h2>الكوتش الذكي</h2>
+      <div id="coachTip" class="muted">أضف وجبة أو خطوات مشي أو ماء ليحسب تقييمك اليومي.</div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat">
+        <div class="muted">الصافي / الهدف</div>
+        <div class="val" id="netCalories">0 / 2200</div>
+        <div class="bar"><div id="calBar"></div></div>
+      </div>
+      <div class="stat">
+        <div class="muted">البروتين</div>
+        <div class="val" id="proteinVal">0g / 150g</div>
+      </div>
+      <div class="stat">
+        <div class="muted">الكارب / الدهون</div>
+        <div class="val" id="macrosVal">0g / 0g</div>
+      </div>
+      <div class="stat">
+        <div class="muted">الماء</div>
+        <div class="val" id="waterVal">0 / 2500 ml</div>
+        <div class="row" style="margin-top:8px">
+          <button class="secondary" onclick="addWater(250)">+250ml</button>
+          <button class="secondary" onclick="addWater(500)">+500ml</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>إدارة الأهداف والمشي</h2>
+      <div class="form-grid">
+        <div>
+          <label class="muted">هدف السعرات</label>
+          <input type="number" id="goalCal" value="2200" onchange="saveGoals()" />
+        </div>
+        <div>
+          <label class="muted">هدف البروتين (g)</label>
+          <input type="number" id="goalProtein" value="150" onchange="saveGoals()" />
+        </div>
+        <div>
+          <label class="muted">هدف الماء (ml)</label>
+          <input type="number" id="goalWater" value="2500" onchange="saveGoals()" />
+        </div>
+        <div>
+          <label class="muted">خطوات المشي اليوم</label>
+          <input type="number" id="stepsInput" value="0" oninput="setSteps(this.value)" />
+        </div>
+      </div>
+      <div class="muted" style="margin-top:8px">السعرات المحروقة من المشي: <strong id="walkBurn">0</strong> kcal</div>
+    </div>
+
+    <div class="card">
+      <h2>إضافة وجبة</h2>
+      <div class="form-grid">
+        <input type="text" id="mealName" placeholder="اسم الوجبة (مثال: صدر دجاج)" />
+        <input type="number" id="mealCal" placeholder="السعرات" />
+        <input type="number" id="mealP" placeholder="بروتين (g)" />
+        <input type="number" id="mealC" placeholder="كارب (g)" />
+        <input type="number" id="mealF" placeholder="دهون (g)" />
