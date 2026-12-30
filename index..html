@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سُعراتي — متتبع السعرات والماء</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: rgba(19, 27, 46, 0.85);
+      --surface-2: rgba(30, 41, 66, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.25);
+      --amber: #f59e0b;
+      --pink: #f43f5e;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 40px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .card-title h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Calories Summary */
+    .cal-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: conic-gradient(var(--emerald) calc(var(--pct, 0) * 1%), rgba(255,255,255,0.08) 0);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px var(--emerald-glow);
+    }
+
+    .ring-inner {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: #0f1629;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-inner strong {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .ring-inner span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .cal-stats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .macros {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .macro-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .macro-box .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .macro-box .val {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 4px 0 6px;
+    }
+
+    .bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Water Tracker */
+    .water-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .cup {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 20px;
+      user-select: none;
+    }
+
+    .cup span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .cup.filled {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.14));
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+
+    .cup.filled span {
+      color: #e0f2fe;
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #10b981, #0ea5e9);
+    }
+
+    .btn-cyan {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    /* AI / Manual Input */
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: rgba(11, 15, 25, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--cyan);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    /* Meal List */
+    .meal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meal-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meal-info h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+    }
+
+    .meal-info p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meal-cal {
+      text-align: left;
+      font-weight: 800;
+      color: #34d399;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #fb7185;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 14px 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .modal h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <h1>سُعراتي</h1>
+        <p id="todayDate"></p>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn">⚙️ الإعدادات</button>
+    </div>
+
+    <!-- Calories Summary -->
+    <div class="card">
+      <div class="card-title">
+        <h2>ملخص اليوم</h2>
+        <span class="badge" id="goalBadge">الهدف: 2200 سعرة</span>
+      </div>
+      <div class="cal-main">
+        <div class="ring" id="calRing">
+          <div class="ring-inner">
+            <strong id="remainingVal">2200</strong>
+            <span>متبقي</span>
+          </div>
+        </div>
+        <div class="cal-stats">
+          <div class="stat-row">
+            <span style="color:var(--muted)">المستهلك</span>
+            <strong id="consumedVal">0 سعرة</strong>
+          </div>
+          <div class="stat-row">
+            <span style="color:var(--muted)">الهدف اليومي</span>
+            <strong id="targetVal">2200 سعرة</strong>
+          </div>
+          <div class="stat-row">
+            <span style="color:var(--muted)">عدد الوجبات</span>
+            <strong id="mealsCount">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="macros">
+        <div class="macro-box">
+          <div class="label">بروتين</div>
+          <div class="val" id="proteinVal" style="color:var(--emerald)">0 / 150g</div>
+          <div class="bar"><div class="bar-fill" id="proteinBar" style="width:0%;background:var(--emerald)"></div></div>
+        </div>
+        <div class="macro-box">
+          <div class="label">كارب</div>
+          <div class="val" id="carbsVal" style="color:var(--amber)">0 / 250g</div>
+          <div class="bar"><div class="bar-fill" id="carbsBar" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+        <div class="macro-box">
+          <div class="label">دهون</div>
+          <div class="val" id="fatVal" style="color:var(--pink)">0 / 70g</div>
+          <div class="bar"><div class="bar-fill" id="fatBar" style="width:0%;background:var(--pink)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water Tracker -->
+    <div class="card">
+      <div class="card-title">
+        <h2>💧 شرب الماء اليومي</h2>
+        <span class="badge" id="waterBadge">0 / 8 أكواب (0.0 لتر)</span>
+      </div>
+      <div class="water-grid" id="waterGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-cyan" id="waterAddBtn">+ كوب</button>
+        <button class="btn btn-ghost" id="waterSubBtn">- كوب</button>
+        <button class="btn btn-danger" id="waterResetBtn">تصفير</button>
+      </div>
+    </div>
+
+    <!-- Add Meal / Camera AI -->
+    <div class="card">
+      <div class="card-title">
+        <h2>📸 إضافة وجبة</h2>
+        <span class="badge">صورة أو يدوي</span>
+      </div>
+
+      <img id="imagePreview" class="preview-img" alt="معاينة الوجبة" />
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+      <input type="file" id="galleryInput" accept="image/*" hidden />
+
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="document.getElementById('cameraInput').click()">📷 تصوير الوجبة</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('galleryInput').click()">🖼️ رفع صورة</button>
+      </div>
+
+      <input class="input" id="mealDesc" placeholder="اكتب اسم الوجبة أو وصفها (مثال: كبسة دجاج صحن وسط)" />
+      <button class="btn btn-cyan" style="width:100%;margin-bottom:12px;" id="analyzeBtn">✨ تحليل بالذكاء الاصطناعي</button>
+      <div class="status" id="aiStatus"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+
+      <input class="input" id="mealName" placeholder="اسم الوجبة للحفظ" />
+      <div class="grid-4" style="margin-bottom:10px;">
+        <input class="input" type="number" id="mealCal" placeholder="سعرات" style="margin:0;" />
+        <input class="input" type="number" id="mealP" placeholder="بروتين" style="margin:0;" />
+        <input class="input" type="number" id="mealC" placeholder="كارب" style="margin:0;" />
+        <input class="input" type="number" id="mealF" placeholder="دهون" style="margin:0;" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="addMealBtn">+ حفظ الوجبة في سجل اليوم</button>
+    </div>
+
+    <!-- Meals Log -->
+    <div class="card">
+      <div class="card-title">
+        <h2>🍽️ سجل وجبات اليوم</h2>
+        <button class="del-btn" id="clearMealsBtn" title="مسح الكل" style="font-size:12px;">مسح اليوم</button>
+      </div>
+      <div class="meal-list" id="mealList"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>⚙️ الأهداف والإعدادات</h3>
+
+      <label class="field-label">هدف السعرات اليومي</label>
+      <input class="input" type="number" id="setCalories" />
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">البروتين (g)</label>
+          <input class="input" type="number" id="setProtein" />
+        </div>
+        <div>
+          <label class="field-label">الكارب (g)</label>
+          <input class="input" type="number" id="setCarbs" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label">الدهون (g)</label>
+          <input class="input" type="number" id="setFat" />
+        </div>
+        <div>
+          <label class="field-label">أكواب الماء اليومية</label>
+          <input class="input" type="number" id="setWaterGoal" min="1" max="20" />
+        </div>
+      </div>
+
+      <label class="field-label">مفتاح Gemini API (لتحليل الصور بالذكاء الاصطناعي)</label>
+      <input class="input" type="password" id="setApiKey" placeholder="AIza..." />
+
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-primary" id="saveSettingsBtn">حفظ</button>
+        <button class="btn btn-ghost" id="closeSettingsBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const STORAGE_KEY = "suarati_data_v1";
+    const SETTINGS_KEY = "suarati_settings_v1";
+
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
+      calories: 2200,
+      protein: 150,
+      carbs: 250,
+      fat: 70,
+      waterGoal: 8,
+      apiKey: ""
+    };
+
+    let allData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    if (!allData[todayKey]) {
+      allData[todayKey] = { meals: [], water: 0 };
+    }
+
+    let selectedImageBase64 = null;
+    let selectedImageMime = "image/jpeg";
+
+    document.getElementById("todayDate").textContent = new Date().toLocaleDateString("ar-SA", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function renderWater() {
+      const grid = document.getElementById("waterGrid");
+      const current = allData[todayKey].water || 0;
+      const goal = settings.waterGoal || 8;
+      grid.innerHTML = "";
+
+      for (let i = 1; i <= goal; i++) {
+        const cup = document.createElement("div");
+        cup.className = "cup" + (i <= current ? " filled" : "");
+        cup.innerHTML = `💧<span>كوب ${i}</span>`;
+        cup.onclick = () => {
+          allData[todayKey].water = (i === current) ? i - 1 : i;
+          saveState();
+          renderWater();
+        };
+        grid.appendChild(cup);
+      }
+
+      const liters = (current * 0.25).toFixed(2);
+      document.getElementById("waterBadge").textContent = `${current} / ${goal} أكواب (${liters} لتر)`;
+    }
+
+    function renderDashboard() {
+      const meals = allData[todayKey].meals || [];
+      const totals = meals.reduce((acc, m) => {
+        acc.cal += Number(m.cal) || 0;
+        acc.p += Number(m.p) || 0;
+        acc.c += Number(m.c) || 0;
+        acc.f += Number(m.f) || 0;
+        return acc;
+      }, { cal: 0, p: 0, c: 0, f: 0 });
+
+      const remaining = Math.max(0, settings.calories - totals.cal);
+      const pct = Math.min(100, Math.round((totals.cal / Math.max(1, settings.calories)) * 100));
+
+      document.getElementById("goalBadge").textContent = `الهدف: ${settings.calories} سعرة`;
+      document.getElementById("targetVal").textContent = `${settings.calories} سعرة`;
+      document.getElementById("consumedVal").textContent = `${Math.round(totals.cal)} سعرة`;
+      document.getElementById("remainingVal").textContent = Math.round(remaining);
+      document.getElementById("mealsCount").textContent = meals.length;
+      document.getElementById("calRing").style.setProperty("--pct", pct);
+
+      document.getElementById("proteinVal").textContent = `${Math.round(totals.p)} / ${settings.protein}g`;
+      document.getElementById("carbsVal").textContent = `${Math.round(totals.c)} / ${settings.carbs}g`;
+      document.getElementById("fatVal").textContent = `${Math.round(totals.f)} / ${settings.fat}g`;
+
+      document.getElementById("proteinBar").style.width = `${Math.min(100, (totals.p / Math.max(1, settings.protein)) * 100)}%`;
+      document.getElementById("carbsBar").style.width = `${Math.min(100, (totals.c / Math.max(1, settings.carbs)) * 100)}%`;
+      document.getElementById("fatBar").style.width = `${Math.min(100, (totals.f / Math.max(1, settings.fat)) * 100)}%`;
+
+      const list = document.getElementById("mealList");
+      if (meals.length === 0) {
+        list.innerHTML = `<div class="empty">لا توجد وجبات مسجلة اليوم بعد.</div>`;
+        return;
+      }
+
+      list.innerHTML = meals.map((m, idx) => `
+        <div class="meal-item">
+          <div class="meal-info">
+            <h3>${m.name}</h3>
+            <p>بروتين ${m.p}g • كارب ${m.c}g • دهون ${m.f}g</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="meal-cal">${m.cal} سعرة</div>
+            <button class="del-btn" onclick="deleteMeal(${idx})">🗑</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function deleteMeal(idx) {
+      allData[todayKey].meals.splice(idx, 1);
+      saveState();
+      renderDashboard();
+    }
+
+    // Water buttons
+    document.getElementById("waterAddBtn").onclick = () => {
+      allData[todayKey].water = (allData[todayKey].water || 0) + 1;
+      saveState();
+      renderWater();
+    };
+    document.getElementById("waterSubBtn").onclick = () => {
+      allData[todayKey].water = Math.max(0, (allData[todayKey].water || 0) - 1);
+      saveState();
+      renderWater();
+    };
+    document.getElementById("waterResetBtn").onclick = () => {
+      allData[todayKey].water = 0;
+      saveState();
+      renderWater();
+    };
+
+    // Image Handling
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      selectedImageMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById("imagePreview");
+        img.src = reader.result;
+        img.style.display = "block";
+        selectedImageBase64 = reader.result.split(",")[1];
+        document.getElementById("aiStatus").textContent = "تم تحميل الصورة، اضغط «تحليل بالذكاء الاصطناعي».";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("cameraInput").addEventListener("change", handleImageSelect);
+    document.getElementById("galleryInput").addEventListener("change", handleImageSelect);
+
+    // AI Analysis using Gemini API
+    document.getElementById("analyzeBtn").onclick = async () => {
+      const status = document.getElementById("aiStatus");
+      const desc = document.getElementById("mealDesc").value.trim();
+
+      if (!settings.apiKey) {
+        status.textContent = "⚠️ أضف مفتاح Gemini API أولاً من زر «الإعدادات» فوق.";
+        return;
+      }
+      if (!selectedImageBase64 && !desc) {
+        status.textContent = "⚠️ صوّر الوجبة أو اكتب وصفها أولاً.";
+        return;
+      }
+
+      status.textContent = "⏳ جاري تحليل الوجبة...";
+      const parts = [
+        {
+          text: `أنت خبير تغذية. قدّر السعرات الحرارية والماكروز للوجبة${desc ? " (" + desc + ")" : ""}. أرجع النتيجة بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل:
+{"name":"اسم الوجبة بالعربي","calories":450,"protein":30,"carbs":45,"fat":15}`
+        }
+      ];
+
+      if (selectedImageBase64) {
+        parts.push({
+          inline_data: {
+            mime_type: selectedImageMime,
+            data: selectedImageBase64
+          }
+        });
+      }
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${settings.apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error("تعذر قراءة النتيجة");
+        const parsed = JSON.parse(match[0]);
+
+        document.getElementById("mealName").value = parsed.name || desc || "وجبة";
+        document.getElementById("mealCal").value = Math.round(parsed.calories || 0);
+        document.getElementById("mealP").value = Math.round(parsed.protein || 0);
+        document.getElementById("mealC").value = Math.round(parsed.carbs || 0);
+        document.getElementById("mealF").value = Math.round(parsed.fat || 0);
+        status.textContent = "✅ تم التحليل! تقدر تعدل الأرقام ثم تضغط حفظ.";
+      } catch (err) {
+        status.textContent = "❌ تعذر التحليل. تأكد من صحة مفتاح API والاتصال بالإنترنت.";
+      }
+    };
+
+    // Add meal manually
+    document.getElementById("addMealBtn").onclick = () => {
+      const name = document.getElementById("mealName").value.trim() || document.getElementById("mealDesc").value.trim() || "وجبة";
+      const cal = Number(document.getElementById("mealCal").value) || 0;
+      const p = Number(document.getElementById("mealP").value) || 0;
+      const c = Number(document.getElementById("mealC").value) || 0;
+      const f = Number(document.getElementById("mealF").value) || 0;
+
+      if (cal <= 0) {
+        document.getElementById("aiStatus").textContent = "⚠️ أدخل عدد السعرات أولاً.";
+        return;
+      }
+
+      allData[todayKey].meals.push({ name, cal, p, c, f });
+      saveState();
+      renderDashboard();
+
+      document.getElementById("mealName").value = "";
+      document.getElementById("mealDesc").value = "";
+      document.getElementById("mealCal").value = "";
+      document.getElementById("mealP").value = "";
+      document.getElementById("mealC").value = "";
+      document.getElementById("mealF").value = "";
+      document.getElementById("aiStatus").textContent = "✅ تم حفظ الوجبة!";
+    };
+
+    document.getElementById("clearMealsBtn").onclick = () => {
+      allData[todayKey].meals = [];
+      saveState();
+      renderDashboard();
+    };
+
+    // Settings modal
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").onclick = () => {
+      document.getElementById("setCalories").value = settings.calories;
+      document.getElementById("setProtein").value = settings.protein;
+      document.getElementById("setCarbs").value = settings.carbs;
+      document.getElementById("setFat").value = settings.fat;
+      document.getElementById("setWaterGoal").value = settings.waterGoal;
+      document.getElementById("setApiKey").value = settings.apiKey || "";
+      modal.classList.add("open");
+    };
+    document.getElementById("closeSettingsBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      settings.calories = Number(document.getElementById("setCalories").value) || 2200;
+      settings.protein = Number(document.getElementById("setProtein").value) || 150;
+      settings.carbs = Number(document.getElementById("setCarbs").value) || 250;
+      settings.fat = Number(document.getElementById("setFat").value) || 70;
+      settings.waterGoal = Math.max(1, Number(document.getElementById("setWaterGoal").value) || 8);
+      settings.apiKey = document.getElementById("setApiKey").value.trim();
+      saveState();
+      renderWater();
+      renderDashboard();
+      modal.classList.remove("open");
+    };
+
+    renderWater();
+    renderDashboard();
+  </script>
+</body>
+</html>
