@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سعراتي</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-2: #182340;
+      --border: rgba(255,255,255,0.09);
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto 48px;
+      display: grid;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title h1 { margin: 0; font-size: 1.5rem; }
+    .title .date { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .btn-green { background: var(--accent); color: #052010; border: none; }
+    .btn-blue { background: var(--accent-2); color: #041926; border: none; }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+
+    /* البطاقات الأربع */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .card-label { color: var(--muted); font-size: 0.88rem; margin-bottom: 6px; }
+    .card-val { font-size: 1.45rem; font-weight: 800; }
+    .card-sub { color: var(--muted); font-size: 0.84rem; margin-top: 6px; }
+    .bar {
+      height: 7px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .water-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .water-btns button { padding: 7px 10px; font-size: 0.82rem; }
+
+    h2 { margin: 0 0 10px; font-size: 1.08rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
+    input {
+      width: 100%;
+      background: #0c1326;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+    }
+    .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pill { padding: 7px 11px; font-size: 0.82rem; border-radius: 999px; }
+
+    .preview-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #0c1326;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .preview-box img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .hint { color: var(--muted); font-size: 0.82rem; margin-top: 8px; line-height: 1.5; }
+    .status { color: #7dd3fc; font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+
+    .meal-list { display: grid; gap: 8px; }
+    .meal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0c1326;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .meal-meta { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: rgba(34,197,94,0.14);
+      color: #86efac;
+      margin-top: 6px;
+    }
+    .history-grid { display: grid; gap: 6px; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      padding: 8px 10px;
+      background: #0c1326;
+      border-radius: 10px;
+      color: var(--muted);
+    }
+    @media (max-width: 520px) {
+      .row, .row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">
+        <h1>سعراتي</h1>
+        <div class="date" id="todayLabel"></div>
+      </div>
+      <div class="actions">
+        <button onclick="copyReport()">نسخ التقرير</button>
+        <button class="btn-danger" onclick="resetDay()">تصفير اليوم</button>
+      </div>
+    </div>
+
+    <!-- البطاقات الأربع المطلوبة -->
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-label">الصافي / الهدف</div>
+        <div class="card-val" id="netVsGoal">0 / 2200</div>
+        <div class="card-sub" id="remainingText">المتبقي: 2200 kcal</div>
+        <div class="bar"><i id="calBar"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">البروتين</div>
+        <div class="card-val" id="proteinVal">0g / 150g</div>
+        <div class="card-sub" id="proteinSub">المتبقي: 150g</div>
+        <div class="bar"><i id="proBar" style="background:#38bdf8"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">الكارب / الدهون</div>
+        <div class="card-val" id="cfVal">0g / 0g</div>
+        <div class="card-sub" id="walkBurnText">حرق المشي: 0 kcal (0 كم)</div>
+        <div class="bar"><i id="cfBar" style="background:#f59e0b"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">الماء</div>
+        <div class="card-val" id="waterVal">0 / 8 أكواب</div>
+        <div class="card-sub" id="waterMlSub">0 / 2000 ml</div>
+        <div class="water-btns">
+          <button onclick="addWater(1)">+1 كوب</button>
+          <button onclick="addWater(2)">+2 كوب</button>
+          <button onclick="addWater(-1)">-1</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- إضافة وجبة ذكية (كتابة تلقائية + تصوير) -->
+    <div class="card">
+      <h2>إضافة وجبة ذكية</h2>
+      <div class="quick-pills">
+        <button class="pill" onclick="quickAdd('تفاح')">تفاح 1</button>
+        <button class="pill" onclick="quickAdd('رز 200g')">رز 200</button>
+        <button class="pill" onclick="quickAdd('صدر دجاج 150g')">صدر دجاج 150</button>
+        <button class="pill" onclick="quickAdd('3 بيض مسلوق')">بيض مسلوق 3</button>
+        <button class="pill" onclick="quickAdd('شاورما')">شاورما 1</button>
+        <button class="pill" onclick="quickAdd('موز')">موز 1</button>
+      </div>
+
+      <input id="mealName" type="text" placeholder="اكتب الأكلة (مثال: كبسة دجاج، 2 بيض، شاورما) بدون ما تكتب السعرات" oninput="autoFillFromText()" />
+
+      <div class="row" style="margin-top:10px;">
+        <input id="mealCal" type="number" placeholder="السعرات (kcal)" />
+        <input id="mealFat" type="number" placeholder="الدهون (g)" />
+      </div>
+      <div class="row">
+        <input id="mealPro" type="number" placeholder="البروتين (g)" />
+        <input id="mealCarb" type="number" placeholder="الكارب (g)" />
+      </div>
+
+      <input id="mealPhoto" type="file" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)" />
+      <div class="row">
+        <button class="btn-blue" onclick="document.getElementById('mealPhoto').click()">تصوير / اختيار صورة (سعرات + دهون)</button>
+        <button class="btn-green" onclick="addMeal()">إضافة الوجبة</button>
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="معاينة الأكل" />
+        <div>
+          <div id="previewStatus" style="font-weight:700;">جاهز للتحليل</div>
+          <div class="hint" id="keyHint"></div>
+        </div>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </div>
+
+    <!-- المشي اليومي والأهداف -->
+    <div class="card">
+      <h2>المشي والأهداف اليومية</h2>
+      <div class="row-3">
+        <div>
+          <div class="card-label">المشي اليوم (كم)</div>
+          <input id="walkKmInput" type="number" step="0.1" min="0" placeholder="مثال: 3.5" oninput="updateWalkKm()" />
+        </div>
+        <div>
+          <div class="card-label">هدف السعرات</div>
+          <input id="goalCalInput" type="number" min="800" step="50" />
+        </div>
+        <div>
+          <div class="card-label">هدف الأكواب</div>
+          <input id="goalWaterInput" type="number" min="1" max="30" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="card-label">هدف البروتين (g)</div>
+          <input id="goalProInput" type="number" min="10" step="5" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn-green" style="width:100%" onclick="saveGoals()">حفظ الأهداف</button>
+        </div>
+      </div>
+      <div class="hint">حساب المشي التقريبي: 1 كم ≈ 60 سعرة محروقة (يُخصم من الصافي تلقائيًا).</div>
+    </div>
+
+    <!-- الميزة الإضافية: التقييم الذكي وسجل الأيام -->
+    <div class="card">
+      <h2>تقييم اليوم الذكي</h2>
+      <div id="smartCoachText" class="hint" style="margin-top:0;font-size:0.95rem;color:var(--text);"></div>
+      <div id="smartBadges"></div>
+      <h2 style="margin-top:14px;">سجل الأيام السابقة</h2>
+      <div id="historyList" class="history-grid"></div>
+    </div>
+
+    <!-- وجبات اليوم -->
+    <div class="card">
+      <h2>وجبات اليوم</h2>
+      <div id="mealList" class="meal-list"></div>
+    </div>
+  </div>
+
+  <script>
+    // ضع مفتاح Gemini هنا لتفعيل التحليل البصري الدقيق من الصور
+    const GEMINI_API_KEY = "";
+
+    const FOOD_DB = [
+      { keys: ["كبسة", "كبسه", "مندي", "برياني"], cal: 650, pro: 38, carb: 76, fat: 20 },
+      { keys: ["رز", "أرز", "عيش"], cal: 260, pro: 5, carb: 57, fat: 0.6 },
+      { keys: ["صدر دجاج", "دجاج", "فراخ"], cal: 248, pro: 46, carb: 0, fat: 5.4 },
+      { keys: ["شاورما", "شاورمة"], cal: 460, pro: 28, carb: 38, fat: 21 },
+      { keys: ["بيض", "بيض مسلوق", "بيض مقلي"], cal: 78, pro: 6.3, carb: 0.6, fat: 5.3 },
+      { keys: ["تفاح", "تفاحة"], cal: 95, pro: 0.5, carb: 25, fat: 0.3 },
+      { keys: ["موز", "موزة"], cal: 105, pro: 1.3, carb: 27, fat: 0.4 },
+      { keys: ["برجر", "همبرغر", "burger"], cal: 520, pro: 28, carb: 42, fat: 25 },
+      { keys: ["شوفان"], cal: 150, pro: 5, carb: 27, fat: 3 },
+      { keys: ["لبن", "زبادي", "روب"], cal: 120, pro: 8, carb: 12, fat: 4 },
+      { keys: ["حليب"], cal: 130, pro: 8, carb: 12, fat: 5 },
+      { keys: ["تمر", "تمور"], cal: 70, pro: 0.6, carb: 18, fat: 0.1 },
+      { keys: ["قهوة", "اسبريسو", "لاتيه"], cal: 90, pro: 4, carb: 9, fat: 4 },
+      { keys: ["تونة", "تونه"], cal: 180, pro: 39, carb: 0, fat: 1.5 },
+      { keys: ["خبز", "صامولي", "توست"], cal: 140, pro: 4.5, carb: 27, fat: 1.5 }
+    ];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const STORAGE_KEY = "suarati_v3_" + todayKey;
+    const HISTORY_KEY = "suarati_history_v3";
+
+    const defaultState = {
+      goalCal: 2200,
+      goalPro: 150,
+      goalWaterCups: 8,
+      waterCups: 0,
+      walkKm: 0,
+      meals: []
+    };
+
+    let state = loadState();
+    let currentPhotoData = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveHistorySnapshot();
+      render();
+    }
+
+    function saveHistorySnapshot() {
+      const totals = getTotals();
+      let hist = {};
+      try { hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch {}
+      hist[todayKey] = {
+        cal: totals.cal,
+        pro: totals.pro,
+        waterCups: state.waterCups,
+        walkKm: state.walkKm
+      };
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+    }
+
+    function getTotals() {
+      const cal = state.meals.reduce((s, m) => s + Number(m.cal || 0), 0);
+      const pro = state.meals.reduce((s, m) => s + Number(m.pro || 0), 0);
+      const carb = state.meals.reduce((s, m) => s + Number(m.carb || 0), 0);
+      const fat = state.meals.reduce((s, m) => s + Number(m.fat || 0), 0);
+      const walkBurn = Math.round(Number(state.walkKm || 0) * 60);
+      const netCal = Math.max(0, cal - walkBurn);
+      return { cal, pro, carb, fat, walkBurn, netCal };
+    }
+
+    function estimateFromText(text) {
+      const clean = (text || "").trim().toLowerCase();
+      if (!clean) return null;
+      const qtyMatch = clean.match(/(\d+(?:\.\d+)?)\s*(حبة|حبات|بيض|كوب|اكواب|موز|تفاح|g|جم|جرام)?/);
+      const qty = qtyMatch ? parseFloat(qtyMatch[1]) : 1;
+
+      for (const item of FOOD_DB) {
+        if (item.keys.some(k => clean.includes(k))) {
+          let factor = 1;
+          if (clean.includes("200g") || clean.includes("200")) factor = 2;
+          else if (clean.includes("150g") || clean.includes("150")) factor = 1.5;
+          else if (qty > 0 && qty <= 10 && !clean.includes("g")) factor = qty;
+
+          return {
+            cal: Math.round(item.cal * factor),
+            pro: Math.round(item.pro * factor),
+            carb: Math.round(item.carb * factor),
+            fat: Math.round(item.fat * factor)
+          };
+        }
+      }
+      return null;
+    }
+
+    function autoFillFromText() {
+      const name = document.getElementById("mealName").value;
+      const est = estimateFromText(name);
+      if (!est) return;
+      document.getElementById("mealCal").value = est.cal;
+      document.getElementById("mealPro").value = est.pro;
+      document.getElementById("mealCarb").value = est.carb;
+      document.getElementById("mealFat").value = est.fat;
+      document.getElementById("statusMsg").textContent = "تم تقدير السعرات والماكروز تلقائيًا من الاسم (تقدر تعدّلها).";
+    }
+
+    function quickAdd(text) {
+      document.getElementById("mealName").value = text;
+      autoFillFromText();
+      addMeal();
+    }
+
+    function addMeal() {
+      const nameInput = document.getElementById("mealName");
+      let name = nameInput.value.trim();
+      let cal = Number(document.getElementById("mealCal").value || 0);
+      let pro = Number(document.getElementById("mealPro").value || 0);
+      let carb = Number(document.getElementById("mealCarb").value || 0);
+      let fat = Number(document.getElementById("mealFat").value || 0);
+
+      if (!name && currentPhotoData) name = "وجبة مصورة";
+      if (!name) {
+        document.getElementById("statusMsg").textContent = "اكتب اسم الأكلة أو صوّرها أولاً.";
+        return;
+      }
+
+      if (!cal && !pro && !carb && !fat) {
+        const est = estimateFromText(name);
+        if (est) {
+          cal = est.cal; pro = est.pro; carb = est.carb; fat = est.fat;
+        } else {
+          cal = 250; fat = 8;
+        }
+      }
+
+      state.meals.unshift({
+        id: Date.now(),
+        name,
+        cal,
+        pro,
+        carb,
+        fat,
+        photo: currentPhotoData || null
+      });
+
+      nameInput.value = "";
+      document.getElementById("mealCal").value = "";
+      document.getElementById("mealPro").value = "";
+      document.getElementById("mealCarb").value = "";
+      document.getElementById("mealFat").value = "";
+      currentPhotoData = null;
+      document.getElementById("previewBox").style.display = "none";
+      document.getElementById("statusMsg").textContent = "تمت إضافة الوجبة بنجاح.";
+      saveState();
+    }
+
+    function deleteMeal(id) {
+      state.meals = state.meals.filter(m => m.id !== id);
+      saveState();
+    }
+
+    function addWater(delta) {
+      state.waterCups = Math.max(0, Number(state.waterCups || 0) + delta);
+      saveState();
+    }
+
+    function updateWalkKm() {
+      state.walkKm = Math.max(0, Number(document.getElementById("walkKmInput").value || 0));
+      saveState();
+    }
+
+    function saveGoals() {
+      state.goalCal = Math.max(800, Number(document.getElementById("goalCalInput").value || 2200));
+      state.goalPro = Math.max(10, Number(document.getElementById("goalProInput").value || 150));
+      state.goalWaterCups = Math.max(1, Number(document.getElementById("goalWaterInput").value || 8));
+      saveState();
+      document.getElementById("statusMsg").textContent = "تم حفظ الأهداف.";
+    }
+
+    function resetDay() {
+      if (!confirm("تصفير وجبات وماء ومشي اليوم؟")) return;
+      state.waterCups = 0;
+      state.walkKm = 0;
+      state.meals = [];
+      saveState();
+    }
+
+    async function handlePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        currentPhotoData = reader.result;
+        document.getElementById("previewImg").src = currentPhotoData;
+        document.getElementById("previewBox").style.display = "flex";
+        document.getElementById("previewStatus").textContent = "جاري تحليل الصورة...";
+        document.getElementById("keyHint").textContent = GEMINI_API_KEY
+          ? "إرسال الصورة إلى Gemini لاستخراج السعرات والدهون..."
+          : "لا يوجد مفتاح GEMINI_API_KEY؛ سيتم استخدام تقدير سريع أو اكتب الاسم للتدقيق.";
+
+        if (GEMINI_API_KEY) {
+          await analyzeWithGemini(currentPhotoData, file.type || "image/jpeg");
+        } else {
+          document.getElementById("previewStatus").textContent = "أضف مفتاح Gemini في الكود لدقة أعلى";
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzeWithGemini(dataUrl, mimeType) {
+      try {
+        const base64 = dataUrl.split(",")[1];
+        const prompt = 'Analyze this food image and return ONLY valid JSON: {"name":"Arabic food name","calories":number,"protein":number,"carbs":number,"fat":number}';
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: base64 } }
+                ]
+              }]
+            })
+          }
+        );
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error("لم يتم استخراج JSON");
+        const parsed = JSON.parse(match[0]);
+
+        document.getElementById("mealName").value = parsed.name || "وجبة مصورة";
+        document.getElementById("mealCal").value = Math.round(parsed.calories || 0);
+        document.getElementById("mealPro").value = Math.round(parsed.protein || 0);
+        document.getElementById("mealCarb").value = Math.round(parsed.carbs || 0);
+        document.getElementById("mealFat").value = Math.round(parsed.fat || 0);
+        document.getElementById("previewStatus").textContent = "تم استخراج السعرات والدهون بنجاح";
+      } catch (err) {
+        document.getElementById("previewStatus").textContent = "تعذر التحليل التلقائي، أدخل القيم يدويًا";
+      }
+    }
+
+    function copyReport() {
+      const t = getTotals();
+      const report =
+        `تقرير سعراتي (${todayKey})\n` +
+        `الصافي / الهدف: ${t.netCal} / ${state.goalCal} kcal\n` +
+        `البروتين: ${t.pro}g / ${state.goalPro}g\n` +
+        `الكارب / الدهون: ${t.carb}g / ${t.fat}g\n` +
+        `الماء: ${state.waterCups} / ${state.goalWaterCups} أكواب\n` +
+        `المشي: ${t.walkKm} كم (${t.walkBurn} kcal)`;
+      navigator.clipboard?.writeText(report);
+      document.getElementById("statusMsg").textContent = "تم نسخ تقرير اليوم.";
+    }
+
+    function render() {
+      const t = getTotals();
+      const remaining = state.goalCal - t.netCal;
+      const proRem = Math.max(0, state.goalPro - t.pro);
+
+      document.getElementById("todayLabel").textContent =
+        new Date().toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long" });
+
+      document.getElementById("netVsGoal").textContent = `${t.netCal} / ${state.goalCal}`;
+      document.getElementById("remainingText").textContent =
+        remaining >= 0 ? `المتبقي: ${remaining} kcal` : `تجاوزت الهدف بـ ${Math.abs(remaining)} kcal`;
+      document.getElementById("calBar").style.width = Math.min(100, (t.netCal / state.goalCal) * 100) + "%";
+
+      document.getElementById("proteinVal").textContent = `${t.pro}g / ${state.goalPro}g`;
+      document.getElementById("proteinSub").textContent = `المتبقي: ${proRem}g`;
+      document.getElementById("proBar").style.width = Math.min(100, (t.pro / state.goalPro) * 100) + "%";
+
+      document.getElementById("cfVal").textContent = `${t.carb}g / ${t.fat}g`;
+      document.getElementById("walkBurnText").textContent = `حرق المشي: ${t.walkBurn} kcal (${state.walkKm} كم)`;
+      document.getElementById("cfBar").style.width = Math.min(100, ((t.carb + t.fat) / 250) * 100) + "%";
+
+      document.getElementById("waterVal").textContent = `${state.waterCups} / ${state.goalWaterCups} أكواب`;
+      document.getElementById("waterMlSub").textContent = `${state.waterCups * 250} / ${state.goalWaterCups * 250} ml`;
+
+      document.getElementById("walkKmInput").value = state.walkKm || "";
+      document.getElementById("goalCalInput").value = state.goalCal;
+      document.getElementById("goalProInput").value = state.goalPro;
+      document.getElementById("goalWaterInput").value = state.goalWaterCups;
+
+      // التقييم الذكي
+      const tips = [];
+      const badges = [];
+      if (t.pro < state.goalPro * 0.7) tips.push(`ينقصك حوالي ${proRem}g بروتين.`);
+      else badges.push("بروتين ممتاز");
+      if (state.waterCups >= state.goalWaterCups) badges.push("أكملت الماء");
+      else tips.push(`باقي لك ${state.goalWaterCups - state.waterCups} أكواب ماء.`);
+      if (state.walkKm >= 3) badges.push("مشي ممتاز");
+
+      document.getElementById("smartCoachText").textContent =
+        tips.length ? tips.join(" ") : "يومك متوازن جدًا من ناحية السعرات والبروتين والماء.";
+      document.getElementById("smartBadges").innerHTML =
+        badges.map(b => `<span class="badge">${b}</span>`).join(" ");
+
+      // وجبات اليوم
+      const list = document.getElementById("mealList");
+      if (!state.meals.length) {
+        list.innerHTML = `<div class="hint">لا توجد وجبات اليوم.</div>`;
+      } else {
+        list.innerHTML = state.meals.map(m => `
+          <div class="meal-item">
+            <div>
+              <div style="font-weight:700">${m.name} — ${m.cal} kcal</div>
+              <div class="meal-meta">بروتين ${m.pro}g • كارب ${m.carb}g • دهون ${m.fat}g</div>
+            </div>
+            <button class="btn-danger" onclick="deleteMeal(${m.id})">حذف</button>
+          </div>
+        `).join("");
+      }
+
+      // سجل الأيام
+      let hist = {};
+      try { hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "{}"); } catch {}
+      const days = Object.entries(hist).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
+      document.getElementById("historyList").innerHTML = days.map(([d, v]) => `
+        <div class="history-item">
+          <span>${d}</span>
+          <span>${v.cal} kcal • ${v.waterCups} أكواب • ${v.walkKm} كم</span>
+        </div>
+      `).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
