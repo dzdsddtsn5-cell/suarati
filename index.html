@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سعراتي" />
+  <title>سعراتي</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #131d33;
+      --accent: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 16px 48px; }
+    .app { max-width: 520px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+    .stat-box { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 12px 8px; }
+    .stat-val { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .bar-wrap { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, button { border-radius: 12px; border: 1px solid var(--border); padding: 12px; font-size: 0.95rem; }
+    input { background: var(--bg); color: var(--text); flex: 1 1 120px; min-width: 0; }
+    button { background: var(--accent); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 8px 12px; font-size: 0.85rem; }
+    button.del { background: rgba(239, 68, 68, 0.14); color: #fca5a5; padding: 6px 10px; font-size: 0.82rem; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    li:last-child { border-bottom: none; }
+    .meal-cal { color: var(--accent); font-weight: 700; margin-inline-start: 8px; }
+    .goal-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .goal-row input { max-width: 120px; padding: 8px 10px; }
+    .preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: none; }
+    .hint { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>سعراتي</h1>
+    <div class="sub" id="todayLabel"></div>
+
+    <div class="card">
+      <div class="goal-row">
+        <span style="color:var(--muted);font-size:0.9rem;">الهدف اليومي:</span>
+        <div class="row" style="gap:6px;">
+          <input type="number" id="goalInput" min="500" max="10000" step="50" />
+          <button class="ghost" onclick="saveGoal()">حفظ</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-val" id="totalCal">0</div><div class="stat-lbl">المستهلك</div></div>
+        <div class="stat-box"><div class="stat-val" id="remCal">2000</div><div class="stat-lbl">المتبقي</div></div>
+        <div class="stat-box"><div class="stat-val" id="goalVal">2000</div><div class="stat-lbl">الهدف</div></div>
+      </div>
+      <div class="bar-wrap"><div class="bar" id="progressBar"></div></div>
+    </div>
+
+    <form class="card" onsubmit="addMeal(event)">
+      <div class="row">
+        <input type="text" id="mealName" placeholder="اسم الوجبة (مثال: تفاح، رز، بيض)" required oninput="suggestCalories()" />
+        <input type="number" id="mealCal" placeholder="السعرات" min="1" max="5000" required />
+        <button type="submit">إضافة</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <label class="ghost" style="cursor:pointer;text-align:center;flex:1;">
+          تصوير / اختيار صورة
+          <input type="file" id="mealPhoto" accept="image/*" capture="environment" style="display:none;" onchange="handlePhoto(event)" />
+        </label>
+        <button type="button" class="ghost" id="clearPhotoBtn" onclick="clearPhoto()" style="display:none;">إزالة الصورة</button>
+      </div>
+      <img id="photoPreview" class="preview" alt="معاينة الوجبة" />
+      <div class="hint" id="photoHint">يقبل أي اسم أكل تكتبه. للتعرف التلقائي على الصورة فعليًا يلزم ربط خدمة Vision/Gemini عبر سيرفر.</div>
+    </form>
+
+    <div class="card">
+      <div class="goal-row">
+        <strong>وجبات اليوم</strong>
+        <button class="ghost" onclick="clearMeals()">تصفير اليوم</button>
+      </div>
+      <ul id="mealList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const FOOD_CALORIES = {
+      "تفاح": 95, "تفاحة": 95, "موز": 105, "موزة": 105,
+      "صدر دجاج": 165, "دجاج": 220, "رز": 205, "بيض": 78,
+      "خبز": 80, "تمر": 66, "حليب": 120, "زبادي": 100
+    };
+
+    // ضع هنا رابط السيرفر/Proxy الخاص بك إذا ربطت Gemini Vision (مثال: "/api/analyze-food")
+    const VISION_ENDPOINT = "";
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const storageKey = `saarati_${todayKey}`;
+    const goalKey = "saarati_goal";
+
+    document.getElementById("todayLabel").textContent =
+      new Date().toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long" });
+
+    let goal = Number(localStorage.getItem(goalKey)) || 2000;
+    let meals = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    let currentPhotoData = "";
+
+    function suggestCalories() {
+      const name = document.getElementById("mealName").value.trim();
+      const calInput = document.getElementById("mealCal");
+      if (!calInput.value && FOOD_CALORIES[name]) {
+        calInput.value = FOOD_CALORIES[name];
+      }
+    }
+
+    async function handlePhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        currentPhotoData = String(reader.result || "");
+        const img = document.getElementById("photoPreview");
+        img.src = currentPhotoData;
+        img.style.display = "block";
+        document.getElementById("clearPhotoBtn").style.display = "inline-block";
+
+        if (VISION_ENDPOINT) {
+          document.getElementById("photoHint").textContent = "جاري تحليل الصورة...";
+          try {
+            const res = await fetch(VISION_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ image: currentPhotoData })
+            });
+            const data = await res.json();
+            if (data.name) document.getElementById("mealName").value = data.name;
+            if (data.calories) document.getElementById("mealCal").value = data.calories;
+            document.getElementById("photoHint").textContent = "تم التقدير من الصورة — راجع الاسم والسعرات ثم اضغط إضافة.";
+          } catch {
+            document.getElementById("photoHint").textContent = "تعذر تحليل الصورة تلقائيًا، اكتب الاسم والسعرات يدويًا.";
+          }
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      currentPhotoData = "";
+      document.getElementById("mealPhoto").value = "";
+      const img = document.getElementById("photoPreview");
+      img.src = "";
+      img.style.display = "none";
+      document.getElementById("clearPhotoBtn").style.display = "none";
+    }
+
+    function saveGoal() {
+      const val = Number(document.getElementById("goalInput").value);
+      if (val >= 500 && val <= 10000) {
+        goal = val;
+        localStorage.setItem(goalKey, String(goal));
+        render();
+      }
+    }
+
+    function addMeal(e) {
+      e.preventDefault();
+      const name = document.getElementById("mealName").value.trim();
+      const cal = Number(document.getElementById("mealCal").value);
+      if (!name || !cal) return;
+      meals.unshift({ id: Date.now(), name, cal });
+      localStorage.setItem(storageKey, JSON.stringify(meals));
+      document.getElementById("mealName").value = "";
+      document.getElementById("mealCal").value = "";
+      clearPhoto();
+      render();
+    }
+
+    function removeMeal(id) {
+      meals = meals.filter(m => m.id !== id);
+      localStorage.setItem(storageKey, JSON.stringify(meals));
+      render();
+    }
+
+    function clearMeals() {
+      meals = [];
+      localStorage.setItem(storageKey, "[]");
+      render();
+    }
+
+    function render() {
+      document.getElementById("goalInput").value = goal;
+      document.getElementById("goalVal").textContent = goal;
+      const total = meals.reduce((s, m) => s + m.cal, 0);
+      const rem = goal - total;
+      const pct = Math.min(100, Math.round((total / goal) * 100));
+
+      document.getElementById("totalCal").textContent = total;
+      const remEl = document.getElementById("remCal");
+      remEl.textContent = rem;
+      remEl.style.color = rem < 0 ? "var(--danger)" : "var(--accent)";
+
+      const bar = document.getElementById("progressBar");
+      bar.style.width = pct + "%";
+      bar.style.background = rem < 0 ? "var(--danger)" : "var(--accent)";
+
+      const list = document.getElementById("mealList");
+      if (!meals.length) {
+        list.innerHTML = `<li style="color:var(--muted);justify-content:center;">لا توجد وجبات مسجلة اليوم</li>`;
+        return;
+      }
+      list.innerHTML = meals.map(m => `
+        <li>
+          <div><span>${escapeHtml(m.name)}</span><span class="meal-cal">${m.cal} سعرة</span></div>
+          <button class="del" onclick="removeMeal(${m.id})">حذف</button>
+        </li>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
